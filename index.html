@@ -192,7 +192,7 @@
 // ====== 版番号 ======
 // 画面(この index.html)を修正したら、ここの番号を上げて、下の更新履歴に1行足す。
 // 番号は「年.月.日-その日の何回目か」。GAS側の版番号(コード.gs の GAS_VERSION)とは別に数える。
-const APP_VERSION = '2026.12.02-1';
+const APP_VERSION = '2026.12.08-1';
 // 更新履歴(画面)
 //  2026.10.26-1  版番号の表示を追加。回収メモ(提出物の回収管理)を追加。回収済みの人を下へ並べる、
 //                チェックした瞬間に色を変える、提出物の欄は未提出のものだけ表示、担当している回収メモのカード。
@@ -221,6 +221,7 @@ const APP_VERSION = '2026.12.02-1';
 //  2026.11.26-1  アンケート結果(記名)で、選択肢ごとに選んだ人の名前を表示。いちばん多い選択肢に印。名前×選択肢の○表と、
 //                Chatworkなどに貼れる「まとめ」のコピーを追加(日程調整などで、何日に誰が来られるかが一目で分かる)。
 //  2026.12.02-1  シフト希望の「Chatwork用の依頼文」をテンプレートで作れるようにした(園ごとに保存。{タイトル}{提出期限}などを置き換え)。GAS 2026.12.02-1 が必要。
+//  2026.12.08-1  ログイン後の画面の「提出物(○件)」を「未提出物(○件)」に言い換え(回収メモの依頼文・作成画面の説明も合わせた)。
 
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbzArLDP5bk6o9l0yoN1SCvu0aT69dIKvM-hYlCTYMHhZDgvWSfpCr2Ez9cNekm0DHNP/exec';
 
@@ -1321,13 +1322,13 @@ function fmtMDHM(t) {
 }
 
 // 職員の一覧画面に出す「提出物」(自分の状況だけ。他の職員の状況やメモは届かない)
-// ログイン後の画面の「提出物」。まだ受け取ってもらっていないものだけを出す。
+// ログイン後の画面の「未提出物」。まだ受け取ってもらっていないものだけを出す。
 // 回答待ちのアンケートも提出物もなければ「対応が必要なものはありません」を出す(surveyCount: 回答待ちアンケートの件数)
 function staffTodoCards(surveyCount) {
   // 提出物: まだ受け取ってもらっていないものだけ(受け取られたら消える)
   const pend = (S.st.collections || []).filter(c => !c.receivedAt);
   const pendCard = pend.length ? h('div', { class: 'card' },
-    h('h2', {}, '提出物(' + pend.length + '件)'),
+    h('h2', {}, '未提出物(' + pend.length + '件)'),
     h('div', { class: 'sub' }, 'まだ提出していないものです。担当者が受け取ると、ここから消えます。'),
     pend.map(c => h('div', { class: 'srow' },
       h('div', { class: 'srow-main' },
@@ -1365,7 +1366,7 @@ function collectionShareText(c, after) {
     + (c.deadline ? '提出期限: ' + fmtDate(c.deadline) + '\n' : '')
     + (c.audience === 'director' ? '※各園の園長の方が対象です\n' : '')
     + (c.description ? '\n' + c.description + '\n' : '')
-    + '\n担当者に提出してください。\n提出状況は、職員アンケートのアプリ(ログイン後の画面の「提出物」)で確認できます。\n' + BOOT.baseUrl;
+    + '\n担当者に提出してください。\n提出状況は、職員アンケートのアプリ(ログイン後の画面の「未提出物」)で確認できます。\n' + BOOT.baseUrl;
   show(h('button', { class: 'ghost small', onclick: after || adminMain }, after ? '← 一覧へ' : '← 戻る'), h('h1', {}, 'Chatwork用の依頼文'),
     h('div', { class: 'card' }, copyBox(text, 'コピー'), h('div', { class: 'sub', style: 'margin-top:8px' }, 'Chatworkのグループチャットに貼り付けて送信してください。')));
 }
@@ -1476,7 +1477,7 @@ function collectionCreate() {
 
   const targetCard = h('div', { class: 'card' },
     h('h2', {}, '対象者'),
-    h('div', { class: 'sub' }, '提出してもらう職員を選びます。選ばれた職員の画面に「提出物」として表示されます。'),
+    h('div', { class: 'sub' }, '提出してもらう職員を選びます。選ばれた職員の画面に「未提出物」として表示されます。'),
     h('div', { class: 'row', style: 'margin:10px 0' },
       h('button', { class: 'small', onclick: () => setAll(true) }, '全員を選択'),
       h('button', { class: 'ghost small', onclick: () => setAll(false) }, '全員を外す'), counter),
